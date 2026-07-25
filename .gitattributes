@@ -1,0 +1,5 @@
+# Auto-detect text/binary and normalize line endings to LF
+* text=auto eol=lf
+
+# Generated bundle — hide from GitHub language stats
+main.js linguist-generated=true

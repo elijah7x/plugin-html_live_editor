@@ -1,0 +1,162 @@
+/* HTML Live Editor — Plugin Styles */
+
+.hle-wrapper {
+	position: relative;
+	margin: 4px 0;
+	border: 1px solid var(--background-modifier-border, #e0e0e0);
+	border-radius: 8px;
+	overflow: hidden;
+	transition: border-color 0.2s ease;
+}
+
+.hle-wrapper:hover {
+	border-color: var(--interactive-accent, #7b5ea7);
+}
+
+/* ─── Toolbar ─────────────────────────────────────────────────────────────── */
+
+.hle-toolbar {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	z-index: 10;
+	display: flex;
+	gap: 4px;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+.hle-wrapper:hover .hle-toolbar {
+	opacity: 1;
+}
+
+.hle-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border: none;
+	border-radius: 6px;
+	background: var(--background-secondary, #f0f0f0);
+	color: var(--text-muted, #888);
+	cursor: pointer;
+	font-size: 13px;
+	line-height: 1;
+	transition: background 0.15s, color 0.15s;
+}
+
+.hle-btn:hover {
+	background: var(--interactive-accent, #7b5ea7);
+	color: #fff;
+}
+
+/* ─── Rendered HTML Container ─────────────────────────────────────────────── */
+
+.hle-render {
+	padding: 2px;
+	cursor: default;
+}
+
+/* Editable text highlight */
+.hle-editable {
+	cursor: text;
+	border-radius: 3px;
+	transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hle-editable:hover {
+	background: var(--text-highlight-bg, rgba(255, 208, 0, 0.15));
+	box-shadow: 0 0 0 1px var(--interactive-accent-hover, rgba(123, 94, 167, 0.3));
+}
+
+.hle-editable.hle-editing {
+	display: block;
+	width: 100%;
+	background: transparent;
+	box-shadow: none;
+}
+
+/* ─── Inline Editor ───────────────────────────────────────────────────────── */
+
+.hle-inline-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 8px;
+	background: var(--background-primary, #fff);
+	border: 2px solid var(--interactive-accent, #7b5ea7);
+	border-radius: 8px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+	min-width: 200px;
+	max-width: 100%;
+}
+
+.hle-inline-input {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 32px;
+	max-height: 200px;
+	padding: 8px 10px;
+	border: 1px solid var(--background-modifier-border, #ddd);
+	border-radius: 6px;
+	background: var(--background-primary, #fff);
+	color: var(--text-normal, #333);
+	font-size: 13.5px;
+	line-height: 1.6;
+	font-family: inherit;
+	resize: vertical;
+	outline: none;
+}
+
+.hle-inline-input:focus {
+	border-color: var(--interactive-accent, #7b5ea7);
+	box-shadow: 0 0 0 2px rgba(123, 94, 167, 0.15);
+}
+
+.hle-inline-btns {
+	display: flex;
+	gap: 6px;
+	justify-content: flex-end;
+}
+
+.hle-native-popover {
+	position: fixed;
+	z-index: 10000;
+	width: min(620px, calc(100vw - 24px));
+	box-sizing: border-box;
+	padding: 10px;
+	background: var(--background-primary, #fff);
+	border: 1px solid var(--interactive-accent, #7b5ea7);
+	border-radius: 8px;
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+
+.hle-btn-save {
+	width: auto;
+	padding: 4px 12px;
+	background: var(--interactive-accent, #7b5ea7);
+	color: #fff;
+	font-weight: 600;
+}
+
+.hle-btn-save:hover {
+	opacity: 0.85;
+	background: var(--interactive-accent, #7b5ea7);
+	color: #fff;
+}
+
+.hle-btn-cancel {
+	width: auto;
+	padding: 4px 12px;
+}
+
+/* ─── Dark mode adjustments ────────────────────────────────────────────────── */
+
+.theme-dark .hle-wrapper {
+	border-color: var(--background-modifier-border, #333);
+}
+
+.theme-dark .hle-inline-editor {
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}

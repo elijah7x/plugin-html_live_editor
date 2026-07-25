@@ -1,0 +1,10 @@
+{
+	"id": "html-live-editor",
+	"name": "HTML Live Editor",
+	"version": "1.2.1",
+	"minAppVersion": "1.5.0",
+	"description": "Click to edit text in HTML blocks directly within Live Preview mode.",
+	"author": "Elijah",
+	"authorUrl": "https://github.com/elijah",
+	"isDesktopOnly": true
+}
