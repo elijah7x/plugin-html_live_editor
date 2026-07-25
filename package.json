@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-html-live-editor",
-	"version": "1.2.1",
+	"version": "1.2.2",
 	"description": "Click to edit text in HTML blocks directly within Live Preview mode.",
 	"main": "main.js",
 	"scripts": {

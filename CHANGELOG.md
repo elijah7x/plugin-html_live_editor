@@ -5,6 +5,18 @@ All notable changes to HTML Live Editor will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-07-25
+
+### Fixed
+- **Unload callback accumulation**: `revealBlock` previously appended a new
+  cleanup callback to Obsidian's register list on every call, leaking memory
+  across long sessions. Now tracked in a single instance field and cancelled
+  properly on unload.
+- **Text-node offset collision**: when an HTML block contained named entities
+  that `escapeHtmlText` can't reverse (e.g. `&copy;`, `&mdash;`), repeated
+  segments could collapse onto the same source offset, making one of them
+  uneditable. Offsets are now deduplicated via a used-offset set.
+
 ## [1.2.1] - 2026-07-25
 
 ### Fixed
@@ -35,5 +47,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `caretRangeFromPoint`, which is unreliable on mobile WebViews.
 - Reported version in `data-hle-version` and startup log now tracks
   `manifest.json` instead of a hardcoded string.
-- Popover `scroll`/`resize` listeners are registered through Obsidian so
-  they are torn down on plugin unload.

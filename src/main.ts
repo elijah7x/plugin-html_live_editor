@@ -168,36 +168,52 @@ function detectHtmlBlocks(state: any): HtmlBlock[] {
 // avoiding index misalignment caused by HTML entities, comments, or <style>.
 function extractTextNodes(html: string): TextNodeInfo[] {
 	const nodes: TextNodeInfo[] = [];
+	// Track offsets already assigned to prevent two DOM text nodes from
+	// collapsing onto the same source position (which would make one of them
+	// uneditable). This matters for repeated segments containing entities
+	// (e.g. two `<p>a&copy;b</p>` blocks) where neither exact nor encoded
+	// search can disambiguate.
+	const usedOffsets = new Set<number>();
 	const fragment = sanitizeHTMLToDom(html);
 	const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT);
 	let node: Node | null;
 	while ((node = walker.nextNode())) {
 		const text = node.textContent || "";
 		if (text.trim().length > 0) {
-			// Find the offset of this text content within the original HTML.
-			// We search progressively from the last found offset to handle
-			// duplicate text segments correctly.
+			// Search progressively from the end of the last match so that
+			// duplicate segments pick the next occurrence each time.
 			const searchFrom = nodes.length > 0
 				? nodes[nodes.length - 1].offsetInHtml + nodes[nodes.length - 1].length
 				: 0;
 			const offsetInHtml = html.indexOf(text, searchFrom);
 			if (offsetInHtml >= 0) {
 				nodes.push({ text, offsetInHtml, length: text.length });
-			} else {
-				// Fallback: the DOM decoded entities (e.g. &gt; → >), so the
-				// exact string won't be found. Search for the encoded version.
-				const encoded = escapeHtmlText(text);
-				const encodedOffset = html.indexOf(encoded, searchFrom);
-				if (encodedOffset >= 0) {
-					nodes.push({ text: encoded, offsetInHtml: encodedOffset, length: encoded.length });
-				} else {
-					// Last resort: still no match — this should rarely happen.
-					// Include with a best-effort offset to avoid losing the node.
-					if (nodes.length === 0 || searchFrom !== html.indexOf(text, 0)) {
-						nodes.push({ text, offsetInHtml: searchFrom, length: text.length });
-					}
-				}
+				usedOffsets.add(offsetInHtml);
+				continue;
 			}
+			// Fallback 1: the DOM decoded entities (e.g. &gt; → >), so the exact
+			// string isn't in the source. Try the encoded form.
+			const encoded = escapeHtmlText(text);
+			const encodedOffset = html.indexOf(encoded, searchFrom);
+			if (encodedOffset >= 0) {
+				nodes.push({ text: encoded, offsetInHtml: encodedOffset, length: encoded.length });
+				usedOffsets.add(encodedOffset);
+				continue;
+			}
+			// Fallback 2 (rare, e.g. &copy;/&mdash;/&nbsp; that escapeHtmlText
+			// doesn't reverse): best-effort offset. NOTE — editing such nodes
+			// may write to a slightly wrong position; see README "known limits".
+			// Use searchFrom unless it's already taken, in which case advance
+			// to the next free offset to avoid two nodes sharing a position.
+			let bestEffort = searchFrom;
+			while (bestEffort < html.length && usedOffsets.has(bestEffort)) {
+				bestEffort++;
+			}
+			if (!usedOffsets.has(bestEffort)) {
+				nodes.push({ text, offsetInHtml: bestEffort, length: text.length });
+				usedOffsets.add(bestEffort);
+			}
+			// else: genuinely cannot place this node — skip it.
 		}
 	}
 	return nodes;
@@ -396,6 +412,10 @@ class HtmlRenderWidget extends WidgetType {
 
 export default class HtmlLiveEditorPlugin extends Plugin {
 	private activePopover: HTMLElement | null = null;
+	// Track the pending reveal-focus timer so we can cancel the previous one
+	// when a new reveal is requested, and clear it on unload. Avoids the leak
+	// of appending a new cleanup callback to the register list on every reveal.
+	private revealTimer: number | null = null;
 
 	async onload() {
 		RUNTIME_VERSION = this.manifest.version;
@@ -538,6 +558,11 @@ export default class HtmlLiveEditorPlugin extends Plugin {
 		// document.body.appendChild in openNativePopover).
 		this.activePopover?.remove();
 		this.activePopover = null;
+		// Cancel any pending reveal-focus timer.
+		if (this.revealTimer !== null) {
+			window.clearTimeout(this.revealTimer);
+			this.revealTimer = null;
+		}
 	}
 
 	// This is the key fix: use 'inline' decorations instead of 'block'
@@ -595,15 +620,18 @@ export default class HtmlLiveEditorPlugin extends Plugin {
 
 	revealBlock(view: EditorView, from: number, to: number) {
 		view.dispatch({ effects: [revealBlockEffect.of({ from, to })] });
+		// Cancel any previous pending reveal timer before scheduling a new one,
+		// so rapid repeated reveals don't queue up multiple deferred dispatches.
+		if (this.revealTimer !== null) {
+			window.clearTimeout(this.revealTimer);
+		}
 		// Defer focus/scroll so the revealed source is rendered first.
-		const timer = window.setTimeout(() => {
+		this.revealTimer = window.setTimeout(() => {
+			this.revealTimer = null;
 			if (!view.dom.isConnected) return;
 			view.dispatch({ selection: { anchor: from }, scrollIntoView: true });
 			view.focus();
 		}, 50);
-		// register() runs on unload; we don't actually cancel the timer (no API for that),
-		// but it serves as a cleanup hook and prevents the closure from leaking.
-		this.register(() => clearTimeout(timer));
 	}
 
 	beginInlineEdit(view: EditorView, target: InlineEditTarget) {
