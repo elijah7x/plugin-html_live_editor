@@ -27,3 +27,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Promotion / marketing assets — private, never publish
+promo/
