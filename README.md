@@ -1,79 +1,81 @@
 # HTML Live Editor
 
-一个在 **Obsidian Live Preview** 模式下直接点击 HTML 块文字进行编辑的插件。
+[English](README.md) · [简体中文](README.zh.md)
 
-## ✨ 特性
+An [Obsidian](https://obsidian.md) plugin that lets you edit the text inside HTML blocks **directly in Live Preview** — just click the text and start typing.
 
-- **点击即编辑** — 点击 HTML 块内的任何文字即可弹出编辑器
-- **Enter 保存 / Esc 取消** — 熟悉的快捷键操作
-- **自动清理** — 光标离开源码区域自动恢复渲染状态
-- **DOM ↔ 源码映射** — 通过 DOM 节点索引对齐源码位置，支持嵌套和重复文本
-- **暗色主题** — 适配 Obsidian 原生暗色模式
+## ✨ Features
 
-## 🎯 使用场景
+- **Click to edit** — click any text inside an HTML block to open an editor
+- **Enter to save / Esc to cancel** — familiar keyboard shortcuts
+- **Auto-cleanup** — cursor leaving the source range restores the rendered view
+- **DOM ↔ source mapping** — DOM node indexes align to source positions, supporting nested and repeated text
+- **Dark theme** — adapts to Obsidian's native dark mode
 
-当你需要在 markdown 中嵌入复杂的 HTML 布局（如流程图、卡片、表格等），并频繁调整其中文字内容时：
+## 🎯 Use case
 
-1. 打开包含 `<div>...</div>` 块的文档
-2. 点击你想修改的文字
-3. 在弹出的编辑框中输入新内容
-4. Enter 保存，Esc 取消
+When you embed complex HTML layouts in Markdown (flowcharts, cards, tables, …) and frequently tweak their text:
 
-### 示例
+1. Open a document containing a `<div>…</div>` block
+2. Click the text you want to change
+3. Edit it in the popover
+4. `Enter` to save, `Esc` to cancel
 
-下面这段在 Obsidian 里会被插件渲染成可点击的卡片：
+### Example
+
+The block below is rendered by the plugin in Obsidian as a clickable card:
 
 <div style="background:#1a1d23;color:#fff;border-radius:12px;padding:20px;">
-  <div style="font-size:17px;">DeepSeek 的全部「反常」都从一个自洽的公理系统推导出来</div>
+  <div style="font-size:17px;">Click any text in here to edit it inline.</div>
 </div>
 
-把这段粘贴进 Live Preview，点击 "DeepSeek" 或 "反常" 即可直接编辑。
+Paste it into a Live Preview note and click the sentence to edit it.
 
-## ⚙️ 技术原理
+## ⚙️ How it works
 
-插件在 Live Preview 中提供两条互补的编辑路径：
+The plugin offers two complementary editing paths in Live Preview:
 
-- **原生 HTML embed 点击编辑** — 不竞争 Obsidian 原生的 `.cm-html-embed.cm-embed-block` widget，而是用 `ViewPlugin` 在捕获阶段监听点击；通过 `caretRangeFromPoint()` + `view.posAtCoords()` 把点击位置映射回 Markdown 源码，在弹出的 popover 里编辑后通过 `view.dispatch({ changes })` 回写。
-- **Widget 内联编辑** — 对较大的 HTML 块用 `Decoration.replace` 渲染为可交互 widget，悬停时显示工具栏，点击其中的文字进入内联编辑态。
+- **Native HTML embed click-editing** — instead of competing with Obsidian's native `.cm-html-embed.cm-embed-block` widget, a `ViewPlugin` listens for clicks during the capture phase. `caretRangeFromPoint()` + `view.posAtCoords()` map the click back to a Markdown source position, the popover edits it, and the result is written back via `view.dispatch({ changes })`.
+- **Widget inline editing** — larger HTML blocks are rendered with `Decoration.replace` as an interactive widget; hovering reveals a toolbar, and clicking text inside it enters inline-edit mode.
 
-渲染时所有 HTML 都先经过 Obsidian 内置的 `sanitizeHTMLToDom`（DOMPurify 加持）过滤。
+All rendered HTML passes through Obsidian's built-in `sanitizeHTMLToDom` (DOMPurify-backed) before being inserted.
 
-## 📋 兼容性
+## 📋 Compatibility
 
 - **Obsidian**: 1.5.0+
-- **平台**: 仅桌面端（`isDesktopOnly`）。点击编辑依赖 `caretRangeFromPoint`，移动端 WebView 行为不稳定。
-- **模式**:
-  - ✅ Live Preview 模式（推荐）
-  - Reading 模式（只读显示）
+- **Platform**: desktop only (`isDesktopOnly`). Click-to-edit relies on `caretRangeFromPoint`, which is unreliable on mobile WebViews.
+- **Modes**:
+  - ✅ Live Preview (recommended)
+  - Reading (read-only display)
 
-## 🛠️ 安装
+## 🛠️ Install
 
-### 从社区插件市场（待发布）
+### From the Community Plugin Directory (once published)
 
-提交到 [Obsidian Plugin Directory](https://publish.obsidian.md/) 后，可在 **Settings → Community Plugins** 中搜索 "HTML Live Editor" 安装。
+After submission to the [Obsidian Plugin Directory](https://publish.obsidian.md/), search for **HTML Live Editor** under **Settings → Community Plugins**.
 
-### 从本地手动安装
+### Manual install
 
-1. 克隆此仓库并构建：
+1. Clone and build:
    ```bash
-   git clone https://github.com/elijah/html-live-editor.git
-   cd html-live-editor
+   git clone https://github.com/elijahchan2019/plugin-html_live_editor.git
+   cd plugin-html_live_editor
    npm install
    npm run build
    ```
-2. 把 `manifest.json`、`main.js`、`styles.css` 三个文件复制到你的 vault 的 `.obsidian/plugins/html-live-editor/` 目录
-3. 重启 Obsidian
-4. 在 **Settings → Community Plugins** 中启用 "HTML Live Editor"
+2. Copy `manifest.json`, `main.js`, and `styles.css` into your vault's `.obsidian/plugins/html-live-editor/` directory
+3. Restart Obsidian
+4. Enable **HTML Live Editor** under **Settings → Community Plugins**
 
-## 🚧 已知限制
+## 🚧 Known limitations
 
-- **命名实体**: `&gt;` / `&amp;` / `&lt;` 可正确编辑；但 `&copy;` / `&mdash;` / `&nbsp;` 等命名实体在源码定位时可能偏移
-- **超长内容**: HTML 块 > 5000 字符性能未充分优化
-- **嵌套结构**: 极深嵌套的 HTML（超过 10 层）可能影响映射精度
+- **Named entities**: `&gt;` / `&amp;` / `&lt;` edit correctly; named entities like `&copy;` / `&mdash;` / `&nbsp;` may cause source-position drift.
+- **Large blocks**: HTML blocks > 5000 characters are not heavily optimized.
+- **Deep nesting**: very deeply nested HTML (> 10 levels) may reduce mapping accuracy.
 
-## 🐛 问题反馈
+## 🐛 Issues
 
-如有 bug 或功能建议，请提交 [Issue](https://github.com/elijah/html-live-editor/issues)。
+For bugs or feature requests, please open an [Issue](https://github.com/elijahchan2019/plugin-html_live_editor/issues).
 
 ## 📄 License
 
