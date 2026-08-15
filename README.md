@@ -58,7 +58,7 @@ After submission to the [Obsidian Plugin Directory](https://publish.obsidian.md/
 
 1. Clone and build:
    ```bash
-   git clone https://github.com/elijahchan2019/plugin-html_live_editor.git
+   git clone https://github.com/elijah7x/plugin-html_live_editor.git
    cd plugin-html_live_editor
    npm install
    npm run build
@@ -75,7 +75,7 @@ After submission to the [Obsidian Plugin Directory](https://publish.obsidian.md/
 
 ## 🐛 Issues
 
-For bugs or feature requests, please open an [Issue](https://github.com/elijahchan2019/plugin-html_live_editor/issues).
+For bugs or feature requests, please open an [Issue](https://github.com/elijah7x/plugin-html_live_editor/issues).
 
 ## 📄 License
 

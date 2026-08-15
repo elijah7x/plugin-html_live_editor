@@ -58,7 +58,7 @@
 
 1. 克隆此仓库并构建：
    ```bash
-   git clone https://github.com/elijahchan2019/plugin-html_live_editor.git
+   git clone https://github.com/elijah7x/plugin-html_live_editor.git
    cd plugin-html_live_editor
    npm install
    npm run build
@@ -75,7 +75,7 @@
 
 ## 🐛 问题反馈
 
-如有 bug 或功能建议，请提交 [Issue](https://github.com/elijahchan2019/plugin-html_live_editor/issues)。
+如有 bug 或功能建议，请提交 [Issue](https://github.com/elijah7x/plugin-html_live_editor/issues)。
 
 ## 📄 License
 
