@@ -79,7 +79,7 @@ For bugs or feature requests, please open an [Issue](https://github.com/elijah7x
 
 ## 📄 License
 
-MIT License
+This project is licensed under MITNC-1.0. See [LICENSE](LICENSE) and https://github.com/the-shop/mitnc.
 
 ---
 
